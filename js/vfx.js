@@ -18,7 +18,10 @@ const activeChainNodes = [];
 let chainFadeTimer = 0;
 let chainClearing = false;
 
-// --- Ambient Board Particle System (Ultra-Lightweight Pre-Baked Sprite Stamps, ~30fps capped) ---
+// --- Ambient Board Particle System (Opt-in for max 120FPS smoothness by default!) ---
+const AMBIENT_PREF_KEY = 'ygo_synchro_ambient_v1';
+let ambEnabled = false;
+try { ambEnabled = localStorage.getItem(AMBIENT_PREF_KEY) === '1'; } catch {}
 let ambCanvas = null;
 let ambCtx = null;
 let ambRunning = false;
@@ -28,6 +31,25 @@ let ambLastDraw = 0;
 let ambTheme = 'synchro';
 const ambParticles = [];
 const ambSpriteCache = new Map();
+
+export function isAmbientEnabled() {
+  return ambEnabled;
+}
+
+export function setAmbientEnabled(on) {
+  ambEnabled = Boolean(on);
+  try { localStorage.setItem(AMBIENT_PREF_KEY, ambEnabled ? '1' : '0'); } catch {}
+  if (!ambEnabled) {
+    ambRunning = false;
+    if (ambRafId) { cancelAnimationFrame(ambRafId); ambRafId = 0; }
+    if (ambCtx && ambCanvas) ambCtx.clearRect(0, 0, ambCanvas.width, ambCanvas.height);
+    if (ambCanvas) ambCanvas.style.display = 'none';
+  } else {
+    if (ambCanvas) ambCanvas.style.display = 'block';
+    initAmbientParticles(ambTheme);
+  }
+  return ambEnabled;
+}
 
 const AMBIENT_CONFIGS = {
   synchro: {
@@ -168,6 +190,10 @@ function tickAmbient(now) {
 
 export function initAmbientParticles(themeId) {
   ambTheme = themeId || document.documentElement.dataset.theme || 'synchro';
+  if (!ambEnabled) {
+    if (ambCanvas) ambCanvas.style.display = 'none';
+    return;
+  }
   const board = document.querySelector('.arena-board-3d');
   if (!board) return;
   if (!ambCanvas) {
@@ -179,11 +205,12 @@ export function initAmbientParticles(themeId) {
     resizeAmbientCanvas();
     window.addEventListener('resize', resizeAmbientCanvas, { passive: true });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !document.getElementById('main-menu-overlay')?.classList.contains('show')) {
+      if (!document.hidden && ambEnabled && !document.getElementById('main-menu-overlay')?.classList.contains('show')) {
         initAmbientParticles(ambTheme);
       }
     });
   }
+  ambCanvas.style.display = 'block';
   const menuOpen = document.getElementById('main-menu-overlay')?.classList.contains('show');
   if (menuOpen) return;
   if (!ambParticles.length) {

@@ -16,6 +16,8 @@ import {
 import {
   initAmbientParticles,
   setAmbientTheme,
+  isAmbientEnabled,
+  setAmbientEnabled,
   playSummonVFX,
   playAttackImpactVFX,
   pushChainLink,
@@ -344,6 +346,11 @@ function renderSettingsModal() {
           )
           .join('')}
       </div>
+      <div class="seg-row">
+        <span>背景粒子</span>
+        <button type="button" class="seg-btn ${!isAmbientEnabled() ? 'active' : ''}" data-set-amb="0">关（高帧流畅）</button>
+        <button type="button" class="seg-btn ${isAmbientEnabled() ? 'active' : ''}" data-set-amb="1">开（炫彩氛围）</button>
+      </div>
     </div>
 
     <div class="v2-set-group">
@@ -415,6 +422,14 @@ function renderSettingsModal() {
     btn.onclick = () => {
       window.YgoBridge.setChainMode(btn.dataset.setChain);
       syncQuickChainPill();
+      YgoAudio.playSfx('click');
+      renderSettingsModal();
+    };
+  });
+
+  body.querySelectorAll('[data-set-amb]').forEach((btn) => {
+    btn.onclick = () => {
+      setAmbientEnabled(btn.dataset.setAmb === '1');
       YgoAudio.playSfx('click');
       renderSettingsModal();
     };

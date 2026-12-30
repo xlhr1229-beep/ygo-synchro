@@ -26,45 +26,38 @@
   max-width: 1260px !important;
   width: 100%;
   margin: 0 auto !important;
-  perspective: 1180px !important;
-  perspective-origin: 50% 42% !important;
-  padding: 2px 4px 10px;
+  perspective: none !important;
+  padding: 2px 4px 8px;
 }
 
 .arena-board-3d {
   position: relative;
   border: 2.5px solid var(--t-board-border) !important;
-  border-radius: 18px !important;
+  border-radius: 16px !important;
   background:
-    radial-gradient(ellipse 68% 48% at 50% 50%, rgba(47, 216, 247, 0.14), transparent 72%),
-    linear-gradient(180deg, rgba(4, 7, 20, 0.28) 0%, rgba(4, 7, 20, 0.12) 48%, rgba(4, 7, 20, 0.28) 100%),
+    linear-gradient(180deg, rgba(4, 7, 20, 0.24) 0%, rgba(4, 7, 20, 0.1) 50%, rgba(4, 7, 20, 0.24) 100%),
     var(--t-board-img) center / cover no-repeat !important;
-  transform: rotateX(11.5deg) translateZ(0) !important;
-  transform-origin: 50% 58% !important;
-  will-change: transform;
+  transform: none !important;
   contain: layout style;
   box-shadow:
-    0 12px 0 var(--t-board-base),
-    0 20px 36px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
-  transition: border-color 0.3s ease;
+    0 10px 0 var(--t-board-base),
+    0 16px 28px rgba(0, 0, 0, 0.68) !important;
+  transition: border-color 0.25s ease;
 }
 
-/* Turn-reactive Master Duel arena edge lighting (lightweight border + compact glow) */
+/* Turn-reactive Master Duel arena edge lighting (zero heavy blur shadow) */
 body.my-turn .arena-board-3d {
   border-color: var(--t-board-border) !important;
   box-shadow:
-    0 12px 0 var(--t-board-base),
-    0 20px 36px rgba(0, 0, 0, 0.72),
-    0 0 18px rgba(47, 216, 247, 0.26) !important;
+    0 10px 0 var(--t-board-base),
+    0 16px 28px rgba(0, 0, 0, 0.68) !important;
 }
 
 body.opp-turn .arena-board-3d {
-  border-color: rgba(248, 113, 113, 0.85) !important;
+  border-color: rgba(248, 113, 113, 0.88) !important;
   box-shadow:
-    0 12px 0 var(--t-board-base),
-    0 20px 36px rgba(0, 0, 0, 0.72),
-    0 0 20px rgba(239, 68, 68, 0.3) !important;
+    0 10px 0 var(--t-board-base),
+    0 16px 28px rgba(0, 0, 0, 0.68) !important;
 }
 
 /* Sculpted metallic corner plates (Master Duel table corners) */
@@ -209,22 +202,13 @@ body.opp-turn .arena-crest::before {
   width: 100% !important;
 }
 
-/* Recessed Beveled Master Duel Card Zone Pads */
+/* Recessed Beveled Master Duel Card Zone Pads (Ultra-lightweight GPU fill!) */
 .arena-board-3d .zones.md-zones .card.empty {
   border: 1.5px solid var(--t-slot-border) !important;
   border-radius: 7px !important;
-  background:
-    linear-gradient(135deg, var(--t-slot-corner) 0 8px, transparent 8px) top left / 15px 15px no-repeat,
-    linear-gradient(-135deg, var(--t-slot-corner) 0 8px, transparent 8px) top right / 15px 15px no-repeat,
-    linear-gradient(45deg, var(--t-slot-corner) 0 8px, transparent 8px) bottom left / 15px 15px no-repeat,
-    linear-gradient(-45deg, var(--t-slot-corner) 0 8px, transparent 8px) bottom right / 15px 15px no-repeat,
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.045), transparent 66%),
-    var(--t-slot-bg) !important;
-  box-shadow:
-    inset 0 6px 16px rgba(0, 0, 0, 0.72),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 2px 0 rgba(255, 255, 255, 0.08) !important;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  background: var(--t-slot-bg) !important;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6) !important;
+  transition: border-color 0.12s ease;
 }
 
 /* Subtle zone watermark icons inside empty pads (Monster vs Spell/Trap vs Field) */
@@ -596,11 +580,11 @@ body.opp-turn .md-ph-pip.active {
 /* ---------- 7. Mobile Portrait & Landscape Precision Preservation ---------- */
 @media (max-width: 900px) and (orientation: portrait) {
   #arena-stage {
-    perspective: 900px !important;
+    perspective: none !important;
     padding: 0 !important;
   }
   .arena-board-3d {
-    transform: rotateX(5.5deg) !important;
+    transform: none !important;
     border-radius: 12px !important;
   }
   .arena-board-3d .field {
@@ -670,7 +654,7 @@ body.opp-turn .md-ph-pip.active {
 
 @media (orientation: landscape) and (max-height: 520px), (max-width: 900px) and (orientation: landscape) {
   .arena-board-3d {
-    transform: rotateX(6deg) !important;
+    transform: none !important;
   }
   .arena-board-3d .zones.md-zones {
     --md-cw: clamp(46px, 9.2vh, 66px);
