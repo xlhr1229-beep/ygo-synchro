@@ -1,0 +1,687 @@
+/* ==========================================================================
+   V4 Master-Duel Ultimate Polish Layer:
+   1. 2.5D Board Ambient Particles Canvas Layer
+   2. Dynamic Rolling LP Bar + Delayed Damage Trail + Low-LP Heartbeat Vignette
+      + Fullscreen Luminous Turn Slash Banner & Sleek Phase Pill
+   3. Ace Card Holographic Foil Shimmer + Card Slam/Draw Physics + Dynamic ATK/DEF Coloring
+   4. Unified Deep-Space Glassmorphism UI & Local Career Stats Badges
+   ========================================================================== */
+
+/* ---------- 1. 2.5D Board Ambient Canvas Layer ---------- */
+#ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.arena-board-3d .field,
+.arena-board-3d .arena-midline {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- 2. Dynamic Rolling LP Bar + Trailing Bar + Low-LP Danger ---------- */
+.lpbar {
+  position: relative !important;
+  overflow: hidden !important;
+  height: 10px !important;
+  border-radius: 999px !important;
+  background: rgba(5, 8, 22, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75) !important;
+}
+
+.lpfill-trail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  background: linear-gradient(90deg, #fff7ed, #fde047);
+  box-shadow: 0 0 10px rgba(254, 240, 138, 0.75);
+  border-radius: 999px;
+  z-index: 1;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lpfill {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0ea5e9, #2fd8f7 65%, #a5f3fc) !important;
+  box-shadow: 0 0 10px rgba(47, 216, 247, 0.55);
+  transition: width 0.16s ease-out;
+}
+
+#opp-info .lpfill {
+  background: linear-gradient(90deg, #dc2626, #f97316 70%, #fdba74) !important;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+}
+
+.lpfill.low {
+  background: linear-gradient(90deg, #991b1b, #ef4444 65%, #fca5a5) !important;
+  animation: lpDangerPulse 0.85s ease-in-out infinite !important;
+}
+
+@keyframes lpDangerPulse {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 8px rgba(239, 68, 68, 0.65); }
+  50% { filter: brightness(1.38); box-shadow: 0 0 18px rgba(239, 68, 68, 1); }
+}
+
+.lpnum {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  transition: color 0.16s ease, text-shadow 0.16s ease;
+}
+
+.lpnum.lp-rolling-dmg {
+  color: #fca5a5 !important;
+  text-shadow: 0 0 14px rgba(239, 68, 68, 0.9) !important;
+}
+
+.lpnum.lp-rolling-heal {
+  color: #86efac !important;
+  text-shadow: 0 0 14px rgba(74, 222, 128, 0.9) !important;
+}
+
+/* Low-LP Crimson Heartbeat Edge Vignette */
+#low-lp-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 110px rgba(220, 38, 38, 0.65), inset 0 0 28px rgba(239, 68, 68, 0.5);
+  transition: opacity 0.35s ease;
+}
+
+body.low-lp-danger #low-lp-vignette {
+  opacity: 1;
+  animation: lowLpHeartbeat 1.45s ease-in-out infinite;
+}
+
+@keyframes lowLpHeartbeat {
+  0%, 100% { opacity: 0.36; }
+  22% { opacity: 0.92; }
+  42% { opacity: 0.48; }
+  58% { opacity: 0.78; }
+}
+
+/* ---------- 3. Fullscreen Master-Duel Luminous Turn Slash Banner ---------- */
+#turn-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 295;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+#turn-banner.show {
+  visibility: visible;
+  animation: tbFadeLife 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tb-band {
+  position: relative;
+  width: 100vw;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(6, 16, 44, 0.88) 22%,
+    rgba(10, 26, 68, 0.94) 50%,
+    rgba(6, 16, 44, 0.88) 78%,
+    transparent 100%
+  );
+  border-top: 2px solid rgba(47, 216, 247, 0.85);
+  border-bottom: 2px solid rgba(255, 217, 77, 0.85);
+  box-shadow:
+    0 0 42px rgba(47, 216, 247, 0.45),
+    inset 0 0 28px rgba(47, 216, 247, 0.24);
+  transform: skewX(-12deg) scaleX(0.7);
+  animation: tbBandSweep 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#turn-banner.opp .tb-band {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(42, 7, 16, 0.88) 22%,
+    rgba(72, 12, 24, 0.94) 50%,
+    rgba(42, 7, 16, 0.88) 78%,
+    transparent 100%
+  );
+  border-top-color: rgba(248, 113, 113, 0.92);
+  border-bottom-color: rgba(251, 191, 36, 0.85);
+  box-shadow:
+    0 0 44px rgba(239, 68, 68, 0.48),
+    inset 0 0 28px rgba(239, 68, 68, 0.25);
+}
+
+.tb-inner {
+  transform: skewX(12deg);
+  text-align: center;
+}
+
+.tb-en {
+  font-size: clamp(28px, 5vw, 52px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  line-height: 1.06;
+  color: #ffffff;
+  text-shadow: 0 0 22px rgba(47, 216, 247, 0.95), 0 4px 12px rgba(0, 0, 0, 0.85);
+}
+
+#turn-banner.opp .tb-en {
+  text-shadow: 0 0 22px rgba(239, 68, 68, 0.95), 0 4px 12px rgba(0, 0, 0, 0.85);
+}
+
+.tb-sub {
+  margin-top: 5px;
+  font-size: clamp(13px, 1.8vw, 17px);
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: #ffd94d;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+@keyframes tbFadeLife {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes tbBandSweep {
+  0% { transform: skewX(-12deg) translateX(-18vw) scaleX(0.65); }
+  18% { transform: skewX(-12deg) translateX(0) scaleX(1); }
+  80% { transform: skewX(-12deg) translateX(0) scaleX(1); }
+  100% { transform: skewX(-12deg) translateX(16vw) scaleX(1.06); }
+}
+
+/* Sleek Neon Phase Pill Upgrade */
+#phase-flash {
+  font-size: clamp(16px, 2.2vw, 24px) !important;
+  padding: 8px 26px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, rgba(8, 16, 44, 0.92), rgba(16, 30, 74, 0.95), rgba(8, 16, 44, 0.92)) !important;
+  border: 1.5px solid rgba(47, 216, 247, 0.78) !important;
+  box-shadow: 0 0 26px rgba(47, 216, 247, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  letter-spacing: 0.14em !important;
+  color: #f8fafc !important;
+  text-shadow: 0 0 12px rgba(47, 216, 247, 0.85) !important;
+}
+
+/* ---------- 4. Ace Card Holo Foil Shimmer + Slam Physics + Dynamic Stat Colors ---------- */
+.holo-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.holo-sheen::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -95%;
+  width: 62%;
+  height: 160%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(125, 211, 252, 0.46) 44%,
+    rgba(254, 240, 138, 0.52) 52%,
+    rgba(216, 180, 254, 0.42) 60%,
+    transparent 82%
+  );
+  transform: translate3d(0, 0, 0) skewX(-18deg);
+  animation: aceHoloSweep 4.4s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+.card.card-holo-synchro .holo-sheen::before {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(74, 222, 128, 0.14) 26%,
+    rgba(255, 255, 255, 0.62) 48%,
+    rgba(47, 216, 247, 0.54) 58%,
+    transparent 84%
+  );
+}
+
+.card.card-holo-fusion .holo-sheen::before {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(192, 132, 252, 0.18) 26%,
+    rgba(255, 255, 255, 0.58) 48%,
+    rgba(232, 121, 249, 0.52) 58%,
+    transparent 84%
+  );
+}
+
+.card.card-holo {
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.8),
+    0 0 12px rgba(255, 217, 77, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32) !important;
+}
+
+@keyframes aceHoloSweep {
+  0%, 56% { transform: translate3d(0, 0, 0) skewX(-18deg); opacity: 0; }
+  62% { opacity: 0.95; }
+  84% { opacity: 0.95; }
+  94%, 100% { transform: translate3d(340%, 0, 0) skewX(-18deg); opacity: 0; }
+}
+
+/* Dynamic ATK/DEF Buff & Debuff Highlighting */
+.stat-up {
+  color: #4ade80 !important;
+  font-weight: 900;
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+}
+
+.stat-down {
+  color: #f87171 !important;
+  font-weight: 900;
+  text-shadow: 0 0 8px rgba(248, 113, 113, 0.85);
+}
+
+.pos-badge.stat-up {
+  border-color: #4ade80 !important;
+  background: rgba(6, 78, 59, 0.94) !important;
+  color: #bbf7d0 !important;
+}
+
+.pos-badge.stat-down {
+  border-color: #f87171 !important;
+  background: rgba(127, 29, 29, 0.94) !important;
+  color: #fecaca !important;
+}
+
+/* Card Slam-Drop Physics on Board Entry & Arc-In on Hand Draw */
+.card.fx-card-slam {
+  animation: cardSlamDrop 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes cardSlamDrop {
+  0% { transform: translate3d(0, -24px, 0) scale(1.24); filter: brightness(1.45); }
+  58% { transform: translate3d(0, 2px, 0) scale(0.95); filter: brightness(1.12); }
+  100% { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
+}
+
+.card.defense.fx-card-slam {
+  animation: cardSlamDropDef 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes cardSlamDropDef {
+  0% { transform: rotate(-90deg) scale(1.22); filter: brightness(1.4); }
+  60% { transform: rotate(-90deg) scale(0.95); }
+  100% { transform: rotate(-90deg) scale(1); filter: brightness(1); }
+}
+
+#hand .card.fx-hand-draw {
+  animation: handArcIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes handArcIn {
+  0% { opacity: 0; transform: translate3d(56px, 24px, 0) rotate(12deg) scale(0.84); }
+  100% { opacity: 1; }
+}
+
+/* ---------- 5. Unified Master-Duel Glassmorphism UI & Career Stats ---------- */
+.infobar,
+#decision,
+#menu,
+#preview,
+#modal .box,
+.ds-box,
+#phase-menu,
+.v2-settings-card,
+.builder-shell,
+.result-card,
+#emote-picker,
+#log,
+.official-panel,
+.mm-profile-card {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+#decision,
+#menu,
+#preview,
+#phase-menu,
+#log,
+.official-panel {
+  background: linear-gradient(165deg, rgba(16, 24, 58, 0.92), rgba(7, 11, 28, 0.95)) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+  border-radius: 14px !important;
+}
+
+#modal .box,
+.ds-box,
+.v2-settings-card,
+.builder-shell,
+.result-card {
+  background: linear-gradient(165deg, rgba(19, 28, 66, 0.94), rgba(8, 12, 30, 0.97)) !important;
+  border: 1.5px solid rgba(255, 217, 77, 0.52) !important;
+}
+
+#menu button,
+#phase-menu button {
+  border-radius: 9px !important;
+  clip-path: none !important;
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease !important;
+}
+
+#menu button:hover,
+#phase-menu button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 217, 77, 0.85) !important;
+}
+
+/* Main Menu & Result Modal Career Stats Badges */
+.mm-career-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.career-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+}
+
+.career-pill.gold {
+  border-color: rgba(255, 217, 77, 0.65);
+  color: #fef08a;
+  background: rgba(113, 63, 18, 0.36);
+}
+
+.career-pill.hot {
+  border-color: rgba(251, 146, 60, 0.72);
+  color: #fed7aa;
+  background: rgba(154, 52, 18, 0.38);
+}
+
+.res-career-strip {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+
+/* Slim dark scrollbar for modals */
+.dvp-left::-webkit-scrollbar,
+.dvp-right::-webkit-scrollbar,
+.v2-settings-card::-webkit-scrollbar,
+.pool-list::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dvp-left::-webkit-scrollbar-thumb,
+.dvp-right::-webkit-scrollbar-thumb,
+.v2-settings-card::-webkit-scrollbar-thumb,
+.pool-list::-webkit-scrollbar-thumb {
+  background: rgba(96, 165, 250, 0.42);
+  border-radius: 999px;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .lpbar { height: 8px !important; }
+  .tb-band { padding: 14px 12px; }
+  .career-pill { font-size: 10.5px; padding: 2px 7px; }
+}
+
+/* ---------- 6. Drag-to-Zone Position Chooser & Mobile Long-Press UX ---------- */
+.card,
+.card img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.card.drop-selected {
+  border-color: #ffd94d !important;
+  box-shadow: 0 0 0 3px rgba(255, 217, 77, 0.9), 0 0 24px rgba(47, 216, 247, 0.75) !important;
+}
+
+.card.longpress-hold {
+  box-shadow: 0 0 0 2px rgba(47, 216, 247, 0.85), 0 0 18px rgba(47, 216, 247, 0.55) !important;
+  transition: box-shadow 0.16s ease;
+}
+
+body.is-dragging-card {
+  user-select: none;
+  overflow: hidden;
+}
+
+#drag-ghost {
+  border-radius: 6px !important;
+}
+
+#drag-ghost .dg-tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 4px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(6, 12, 34, 0.9);
+  border-top: 1px solid rgba(47, 216, 247, 0.7);
+}
+
+.card.empty.droptarget {
+  border: 2.5px solid #ffd94d !important;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 217, 77, 0.34), rgba(47, 216, 247, 0.24) 68%, rgba(6, 12, 32, 0.45)) !important;
+  box-shadow: 0 0 0 2px rgba(255, 217, 77, 0.75), 0 0 20px rgba(47, 216, 247, 0.75), inset 0 0 18px rgba(255, 217, 77, 0.4) !important;
+  position: relative;
+}
+
+.card.empty.droptarget::after {
+  content: "▼ 放这里";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(10, 16, 40, 0.88);
+  border: 1.5px solid #ffd94d;
+  color: #fef08a;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.card.empty.drophover {
+  border-color: #4ade80 !important;
+  background: radial-gradient(circle at 50% 50%, rgba(74, 222, 128, 0.52), rgba(47, 216, 247, 0.32)) !important;
+  box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.9), 0 0 30px rgba(74, 222, 128, 0.85) !important;
+  transform: scale(1.07) !important;
+  z-index: 6;
+}
+
+.card.empty.drophover::after {
+  content: "✓ 松手选择";
+  border-color: #4ade80;
+  color: #bbf7d0;
+  background: rgba(6, 78, 59, 0.92);
+}
+
+/* Master-Duel Drop Position Chooser Popover */
+#menu.drop-chooser {
+  min-width: 248px !important;
+  max-width: min(340px, 92vw);
+  padding: 10px 11px !important;
+  border: 2px solid rgba(255, 217, 77, 0.88) !important;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.78),
+    0 0 26px rgba(47, 216, 247, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+#menu.drop-chooser .dc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+
+#menu.drop-chooser .dc-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 9px 8px;
+  text-align: center !important;
+  border-radius: 11px !important;
+  border: 2px solid rgba(56, 189, 248, 0.65) !important;
+  background: linear-gradient(160deg, rgba(24, 38, 86, 0.95), rgba(10, 18, 46, 0.96)) !important;
+  color: #f8fafc !important;
+}
+
+#menu.drop-chooser .dc-btn.dc-atk {
+  border-color: rgba(251, 146, 60, 0.82) !important;
+  background: linear-gradient(160deg, rgba(124, 45, 18, 0.75), rgba(30, 18, 36, 0.96)) !important;
+}
+
+#menu.drop-chooser .dc-btn.dc-def {
+  border-color: rgba(56, 189, 248, 0.82) !important;
+  background: linear-gradient(160deg, rgba(12, 74, 110, 0.78), rgba(12, 22, 52, 0.96)) !important;
+}
+
+#menu.drop-chooser .dc-btn.dc-act {
+  border-color: rgba(250, 204, 21, 0.85) !important;
+  background: linear-gradient(160deg, rgba(113, 63, 18, 0.75), rgba(22, 24, 56, 0.96)) !important;
+}
+
+#menu.drop-chooser .dc-btn:hover {
+  transform: translateY(-2px) scale(1.03) !important;
+  filter: brightness(1.16);
+}
+
+#menu.drop-chooser .dc-ic {
+  font-size: 24px;
+  line-height: 1;
+}
+
+#menu.drop-chooser .dc-txt b {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+
+#menu.drop-chooser .dc-txt small {
+  display: block;
+  font-size: 11px;
+  color: #cbd5e1;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+#menu.drop-chooser .dc-cancel {
+  margin-top: 2px;
+  min-height: 36px;
+  padding: 5px 10px;
+  font-size: 13px;
+  text-align: center !important;
+  background: rgba(30, 41, 59, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+  color: #cbd5e1 !important;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .card.empty.droptarget::after { content: "▼"; padding: 2px 6px; font-size: 12px; }
+  .card.empty.drophover::after { content: "✓"; }
+}
+
+/* Smart Side-Docked Non-Blocking Hover Preview on Desktop */
+#preview.hover-mode {
+  left: 14px !important;
+  right: auto !important;
+  top: 60px !important;
+  transform: none !important;
+  width: min(336px, 28vw) !important;
+  max-height: calc(100dvh - var(--handh) - 80px) !important;
+  pointer-events: none !important;
+  padding: 13px 14px !important;
+  border-color: rgba(47, 216, 247, 0.72) !important;
+  z-index: 360 !important;
+  animation: hoverPrevIn 0.14s ease-out !important;
+}
+
+#preview.hover-mode.hover-right {
+  left: auto !important;
+  right: 14px !important;
+}
+
+#preview.hover-mode .pclose {
+  display: none !important;
+}
+
+#preview.hover-mode img {
+  width: 108px !important;
+  margin: 0 11px 6px 0 !important;
+}
+
+#preview.hover-mode .pname {
+  font-size: 17px !important;
+  margin-right: 0 !important;
+}
+
+#preview.hover-mode .pstat {
+  font-size: 13.5px !important;
+}
+
+#preview.hover-mode .pdesc {
+  font-size: 13px !important;
+  line-height: 1.58 !important;
+}
+
+@keyframes hoverPrevIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+

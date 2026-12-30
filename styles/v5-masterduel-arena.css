@@ -1,0 +1,699 @@
+/* ==========================================================================
+   V5 Master-Duel Signature 3D Duel Field / Colosseum Arena
+   - Authentic 7-column Master Duel Field symmetry:
+       Opp: [Deck] [5 S/T] [Extra]  /  [GY+Banish] [5 Mon] [Field]
+       You: [Field] [5 Mon] [GY+Banish]  /  [Extra] [5 S/T] [Deck]
+   - Real 3D stacked card-back pedestals (thickness scales with remaining cards)
+   - Live Graveyard top-card ghostly portal thumbnail + Banished vortex
+   - Luminous turn-reactive center arena seam & rotating holographic Duel Crest
+   - Master Duel right-edge Phase Track (DP·SP·M1·BP·M2·EP) + Quick Chain Pill
+   - Sleek floating corner LP nameplates + full mobile portrait/landscape support
+   ========================================================================== */
+
+/* ---------- 1. Immersive Full-Viewport Master Duel Stage ---------- */
+#layout {
+  max-width: 1460px !important;
+  margin: 0 auto !important;
+  padding: 6px 14px calc(var(--handh) + 12px) 14px !important;
+}
+
+#board {
+  gap: 6px !important;
+  position: relative;
+}
+
+#arena-stage {
+  max-width: 1260px !important;
+  width: 100%;
+  margin: 0 auto !important;
+  perspective: 1180px !important;
+  perspective-origin: 50% 42% !important;
+  padding: 2px 4px 10px;
+}
+
+.arena-board-3d {
+  position: relative;
+  border: 2.5px solid var(--t-board-border) !important;
+  border-radius: 18px !important;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 50%, rgba(47, 216, 247, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(4, 7, 20, 0.28) 0%, rgba(4, 7, 20, 0.12) 48%, rgba(4, 7, 20, 0.28) 100%),
+    var(--t-board-img) center / cover no-repeat !important;
+  transform: rotateX(12.5deg) !important;
+  transform-origin: 50% 58% !important;
+  box-shadow:
+    0 14px 0 var(--t-board-base),
+    0 16px 0 rgba(255, 255, 255, 0.08),
+    0 32px 64px rgba(0, 0, 0, 0.82),
+    inset 0 0 54px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  transition: transform 0.28s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Turn-reactive Master Duel arena edge lighting */
+body.my-turn .arena-board-3d {
+  box-shadow:
+    0 14px 0 var(--t-board-base),
+    0 28px 64px rgba(0, 0, 0, 0.82),
+    0 0 36px rgba(47, 216, 247, 0.26),
+    inset 0 -34px 56px rgba(47, 216, 247, 0.14),
+    inset 0 0 46px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.opp-turn .arena-board-3d {
+  border-color: rgba(248, 113, 113, 0.78) !important;
+  box-shadow:
+    0 14px 0 var(--t-board-base),
+    0 28px 64px rgba(0, 0, 0, 0.82),
+    0 0 38px rgba(239, 68, 68, 0.28),
+    inset 0 34px 56px rgba(239, 68, 68, 0.16),
+    inset 0 0 46px rgba(0, 0, 0, 0.48) !important;
+}
+
+/* Sculpted metallic corner plates (Master Duel table corners) */
+.arena-board-3d::before,
+.arena-board-3d::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 13px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.arena-board-3d::before {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.arena-board-3d::after {
+  background:
+    linear-gradient(135deg, var(--t-accent) 0 12px, transparent 12px) top left / 22px 22px no-repeat,
+    linear-gradient(-135deg, var(--t-accent) 0 12px, transparent 12px) top right / 22px 22px no-repeat,
+    linear-gradient(45deg, var(--t-accent) 0 12px, transparent 12px) bottom left / 22px 22px no-repeat,
+    linear-gradient(-45deg, var(--t-accent) 0 12px, transparent 12px) bottom right / 22px 22px no-repeat;
+  opacity: 0.72;
+}
+
+.arena-board-3d .field.opp {
+  order: 1 !important;
+}
+
+.arena-board-3d .arena-midline {
+  order: 2 !important;
+}
+
+.arena-board-3d .field.mine {
+  order: 3 !important;
+}
+
+.arena-board-3d .field {
+  padding: 10px 18px 11px !important;
+}
+
+.arena-board-3d .field .flabel {
+  display: none !important;
+}
+
+/* ---------- 2. Master Duel Center Energy Seam & Rotating Duel Crest ---------- */
+.arena-midline {
+  position: relative;
+  height: 12px !important;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none !important;
+  opacity: 1 !important;
+  z-index: 4;
+}
+
+.arena-midline::before {
+  content: "";
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(47, 216, 247, 0.65) 18%,
+    rgba(255, 217, 77, 0.92) 50%,
+    rgba(47, 216, 247, 0.65) 82%,
+    transparent
+  );
+  box-shadow: 0 0 14px rgba(47, 216, 247, 0.72);
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+body.opp-turn .arena-midline::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(239, 68, 68, 0.7) 18%,
+    rgba(251, 191, 36, 0.92) 50%,
+    rgba(239, 68, 68, 0.7) 82%,
+    transparent
+  );
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.78);
+}
+
+.arena-crest {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(16, 30, 74, 0.96) 0%, rgba(6, 10, 28, 0.94) 68%, transparent 100%);
+  border: 2px solid rgba(255, 217, 77, 0.85);
+  box-shadow: 0 0 22px rgba(47, 216, 247, 0.65), inset 0 0 10px rgba(47, 216, 247, 0.4);
+  font-size: 16px;
+  color: #fef08a;
+  text-shadow: 0 0 10px rgba(255, 217, 77, 0.9);
+  pointer-events: none;
+}
+
+.arena-crest::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(47, 216, 247, 0.75);
+  animation: mdCrestSpin 14s linear infinite;
+}
+
+body.opp-turn .arena-crest {
+  border-color: rgba(248, 113, 113, 0.92);
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.75), inset 0 0 12px rgba(239, 68, 68, 0.45);
+}
+
+body.opp-turn .arena-crest::before {
+  border-color: rgba(248, 113, 113, 0.85);
+}
+
+@keyframes mdCrestSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- 3. Authentic 7-Column Master Duel Field Grid ---------- */
+.arena-board-3d .zones.md-zones {
+  --md-cw: clamp(68px, 7.6vw, 96px);
+  --md-flank: clamp(66px, 7.4vw, 92px);
+  display: grid !important;
+  grid-template-columns: var(--md-flank) repeat(5, var(--md-cw)) var(--md-flank) !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 8px 10px !important;
+  padding: 2px 4px !important;
+}
+
+.arena-board-3d .zones.md-zones .card {
+  width: 100% !important;
+}
+
+/* Recessed Beveled Master Duel Card Zone Pads */
+.arena-board-3d .zones.md-zones .card.empty {
+  border: 1.5px solid var(--t-slot-border) !important;
+  border-radius: 7px !important;
+  background:
+    linear-gradient(135deg, var(--t-slot-corner) 0 8px, transparent 8px) top left / 15px 15px no-repeat,
+    linear-gradient(-135deg, var(--t-slot-corner) 0 8px, transparent 8px) top right / 15px 15px no-repeat,
+    linear-gradient(45deg, var(--t-slot-corner) 0 8px, transparent 8px) bottom left / 15px 15px no-repeat,
+    linear-gradient(-45deg, var(--t-slot-corner) 0 8px, transparent 8px) bottom right / 15px 15px no-repeat,
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.045), transparent 66%),
+    var(--t-slot-bg) !important;
+  box-shadow:
+    inset 0 6px 16px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+/* Subtle zone watermark icons inside empty pads (Monster vs Spell/Trap vs Field) */
+.arena-board-3d .zones.md-zones .card.empty.zone-m::before,
+.arena-board-3d .zones.md-zones .card.empty.zone-st::before,
+.arena-board-3d .zones.md-zones .card.empty.zone-field::before {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  opacity: 0.22;
+  color: var(--t-slot-corner);
+  pointer-events: none;
+  text-shadow: 0 0 8px var(--t-slot-corner);
+}
+
+.arena-board-3d .zones.md-zones .card.empty.zone-m::before {
+  content: "⚔";
+}
+
+.arena-board-3d .zones.md-zones .card.empty.zone-st::before {
+  content: "✦";
+  font-size: 16px;
+}
+
+.arena-board-3d .zones.md-zones .card.empty.zone-field {
+  border-color: rgba(74, 222, 128, 0.62) !important;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(74, 222, 128, 0.16), rgba(6, 16, 28, 0.64) 72%) !important;
+}
+
+.arena-board-3d .zones.md-zones .card.empty.zone-field::before {
+  content: "场地";
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  opacity: 0.62;
+  color: #86efac;
+}
+
+.arena-board-3d .zones.md-zones .card.empty:not(.placeable):not(.droptarget):hover {
+  border-color: rgba(255, 217, 77, 0.62) !important;
+  box-shadow: inset 0 0 18px rgba(47, 216, 247, 0.24), 0 0 12px rgba(47, 216, 247, 0.2) !important;
+}
+
+/* ---------- 4. Master Duel 3D Stacked Deck / Extra / Graveyard Pedestals ---------- */
+.md-pedestal {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 59 / 86;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  text-align: center;
+  user-select: none;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.md-pedestal.clickable {
+  cursor: pointer;
+}
+
+.md-pedestal.clickable:hover {
+  transform: translateY(-3px) scale(1.03);
+}
+
+/* 3D Physical Stacked Card-Back Pedestal for Main Deck & Extra Deck */
+.md-pedestal.md-deck,
+.md-pedestal.md-extra {
+  border: 2px solid #9a7428;
+  background:
+    radial-gradient(ellipse 46% 62% at 50% 50%, rgba(8, 10, 22, 0.92) 0 42%, rgba(128, 72, 26, 0.9) 46% 68%, rgba(62, 34, 14, 0.96) 72% 100%);
+  box-shadow:
+    0 2px 0 #c9a968,
+    0 4px 0 #5e4219,
+    0 6px 0 #b89352,
+    0 8px 0 #473010,
+    0 12px 20px rgba(0, 0, 0, 0.78);
+}
+
+.md-pedestal.md-deck.thin,
+.md-pedestal.md-extra.thin {
+  box-shadow:
+    0 2px 0 #c9a968,
+    0 4px 0 #473010,
+    0 8px 14px rgba(0, 0, 0, 0.72);
+}
+
+.md-pedestal.md-deck.empty-stack,
+.md-pedestal.md-extra.empty-stack {
+  background: rgba(8, 12, 28, 0.55);
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.35);
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.7);
+}
+
+.md-pedestal.md-extra {
+  border-color: rgba(168, 85, 247, 0.85);
+  background:
+    radial-gradient(ellipse 48% 64% at 50% 50%, rgba(15, 8, 36, 0.92) 0 40%, rgba(88, 28, 135, 0.86) 46% 68%, rgba(30, 14, 62, 0.96) 74% 100%);
+  box-shadow:
+    0 2px 0 #a855f7,
+    0 4px 0 #3b0764,
+    0 6px 0 #7e22ce,
+    0 8px 0 #2e1065,
+    0 12px 22px rgba(0, 0, 0, 0.8);
+}
+
+.md-pedestal.md-extra.has-action {
+  border-color: #ffd94d !important;
+  animation: mdExtraGlow 1.15s ease-in-out infinite;
+}
+
+@keyframes mdExtraGlow {
+  0%, 100% { box-shadow: 0 2px 0 #fde047, 0 5px 0 #854d0e, 0 0 18px rgba(255, 217, 77, 0.7); }
+  50% { box-shadow: 0 2px 0 #fde047, 0 5px 0 #854d0e, 0 0 32px rgba(47, 216, 247, 0.95); }
+}
+
+.md-ped-label {
+  position: relative;
+  z-index: 2;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #e2e8f0;
+  text-shadow: 0 1px 4px #000;
+  background: rgba(5, 8, 22, 0.74);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.md-ped-num {
+  position: relative;
+  z-index: 2;
+  margin-top: 3px;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffd94d;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 12px rgba(255, 217, 77, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Graveyard + Banished Split Pedestal (Master Duel Soul Crypt) */
+.md-gy-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+}
+
+.md-gy-box {
+  position: relative;
+  flex: 1.55;
+  border-radius: 8px;
+  border: 1.5px solid rgba(56, 189, 248, 0.62);
+  background: radial-gradient(circle at 50% 45%, rgba(30, 58, 138, 0.48), rgba(6, 10, 28, 0.88) 76%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: inset 0 0 16px rgba(47, 216, 247, 0.25), 0 6px 14px rgba(0, 0, 0, 0.65);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.md-gy-box:hover {
+  transform: translateY(-2px);
+  border-color: #ffd94d;
+}
+
+.md-gy-box.has-action {
+  border-color: #ffd94d !important;
+  box-shadow: 0 0 18px rgba(255, 217, 77, 0.8), inset 0 0 16px rgba(255, 217, 77, 0.4) !important;
+}
+
+.md-gy-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.44;
+  filter: saturate(0.85) contrast(1.08);
+  pointer-events: none;
+}
+
+.md-ban-box {
+  flex: 0.72;
+  min-height: 28px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(192, 132, 252, 0.52);
+  background: linear-gradient(135deg, rgba(46, 16, 101, 0.78), rgba(10, 8, 28, 0.9));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #e9d5ff;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.md-ban-box b {
+  color: #ffd94d;
+  font-size: 13px;
+}
+
+.md-ban-box:hover {
+  border-color: #e879f9;
+  transform: translateY(-1px);
+}
+
+.md-ban-box.has-action {
+  border-color: #ffd94d !important;
+  box-shadow: 0 0 14px rgba(255, 217, 77, 0.75);
+}
+
+/* ---------- 5. Streamlined Master-Duel Corner LP Nameplates ---------- */
+#opp-info {
+  order: 1 !important;
+  border-left: 4px solid #ef4444 !important;
+}
+
+#arena-stage {
+  order: 2 !important;
+}
+
+#my-info {
+  order: 3 !important;
+  border-left: 4px solid #2fd8f7 !important;
+}
+
+.infobar {
+  max-width: 1240px !important;
+  padding: 5px 12px !important;
+  border-radius: 12px !important;
+}
+
+/* Keep infobar sleek like Master Duel: Deck/Extra/GY/Banish are already on the 3D arena flanks! */
+.infobar .chips .chip:nth-child(n+2) {
+  display: none !important;
+}
+
+.emote-trigger-btn {
+  white-space: nowrap !important;
+  flex: none !important;
+}
+
+/* Keep Desktop #my-info clear of bottom-right Master Duel Phase Orb & Track */
+@media (min-width: 901px) {
+  #my-info {
+    max-width: min(760px, calc(100% - 250px)) !important;
+    margin-left: max(0px, calc((100% - 1240px) / 2)) !important;
+    margin-right: auto !important;
+  }
+  #opp-info {
+    max-width: min(760px, calc(100% - 250px)) !important;
+    margin-left: max(0px, calc((100% - 1240px) / 2)) !important;
+    margin-right: auto !important;
+  }
+}
+
+/* ---------- 6. Master Duel Right-Side Phase Track & Quick Chain Toggle ---------- */
+#md-hud-right {
+  position: fixed;
+  right: 14px;
+  bottom: calc(var(--handh) + 18px);
+  z-index: 165;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  pointer-events: none;
+}
+
+#md-hud-right > * {
+  pointer-events: auto;
+}
+
+#md-phase-track {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(8, 13, 34, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.md-ph-pip {
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: rgba(148, 163, 184, 0.65);
+  transition: all 0.2s ease;
+}
+
+.md-ph-pip.active {
+  background: linear-gradient(135deg, #0ea5e9, #2fd8f7);
+  color: #031525;
+  box-shadow: 0 0 12px rgba(47, 216, 247, 0.85);
+}
+
+body.opp-turn .md-ph-pip.active {
+  background: linear-gradient(135deg, #dc2626, #fb923c);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
+}
+
+#md-chain-pill {
+  min-height: 30px !important;
+  padding: 3px 11px !important;
+  font-size: 11.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.06em;
+  border-radius: 999px !important;
+  clip-path: none !important;
+  background: rgba(10, 18, 44, 0.9) !important;
+  border: 1.5px solid rgba(47, 216, 247, 0.65) !important;
+  color: #7dd3fc !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+#md-chain-pill.mode-on {
+  border-color: #ffd94d !important;
+  color: #fef08a !important;
+  background: rgba(113, 63, 18, 0.55) !important;
+}
+
+#md-chain-pill.mode-off {
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  color: #94a3b8 !important;
+}
+
+/* Reposition #phase neatly right above the bottom-right HUD */
+#phase {
+  right: 14px !important;
+  bottom: calc(var(--handh) + 88px) !important;
+  border-radius: 999px !important;
+  clip-path: none !important;
+  border: 2px solid rgba(47, 216, 247, 0.82) !important;
+  background: linear-gradient(135deg, rgba(12, 34, 82, 0.95), rgba(7, 16, 44, 0.96)) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.62), 0 0 18px rgba(47, 216, 247, 0.35) !important;
+}
+
+#phase.opp-turn {
+  border-color: rgba(248, 113, 113, 0.8) !important;
+  background: linear-gradient(135deg, rgba(84, 18, 32, 0.94), rgba(32, 8, 16, 0.96)) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.62), 0 0 16px rgba(239, 68, 68, 0.35) !important;
+}
+
+#phase-menu {
+  bottom: calc(var(--handh) + 140px) !important;
+}
+
+/* ---------- 7. Mobile Portrait & Landscape Precision Preservation ---------- */
+@media (max-width: 900px) and (orientation: portrait) {
+  #arena-stage {
+    perspective: 900px !important;
+    padding: 0 !important;
+  }
+  .arena-board-3d {
+    transform: rotateX(5.5deg) !important;
+    border-radius: 12px !important;
+  }
+  .arena-board-3d .field {
+    padding: 4px 4px 5px !important;
+  }
+  .arena-board-3d .zones.md-zones {
+    --md-flank: 42px;
+    --md-cw: calc((100vw - 122px) / 5);
+    grid-template-columns: var(--md-flank) repeat(5, var(--md-cw)) var(--md-flank) !important;
+    gap: 3px !important;
+    padding: 0 !important;
+  }
+  .arena-crest {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+  .md-ped-label {
+    font-size: 8.5px;
+    padding: 0 3px;
+  }
+  .md-ped-num {
+    font-size: 13.5px;
+    margin-top: 1px;
+  }
+  .md-ban-box {
+    font-size: 8.5px;
+    min-height: 20px;
+    gap: 2px;
+  }
+  .md-ban-box b {
+    font-size: 10px;
+  }
+  .arena-board-3d .zones.md-zones .card.empty.zone-field::before {
+    font-size: 9px;
+  }
+  #md-hud-right {
+    left: 8px;
+    right: auto;
+    bottom: calc(var(--handh) + 36px);
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+  #md-phase-track {
+    display: none;
+  }
+  #md-chain-pill {
+    min-height: 30px !important;
+    padding: 3px 10px !important;
+    font-size: 11px !important;
+  }
+  #phase {
+    right: 8px !important;
+    bottom: calc(var(--handh) + 36px) !important;
+    min-height: 34px !important;
+    padding: 4px 11px !important;
+    font-size: 12px !important;
+  }
+  #phase-menu {
+    bottom: calc(var(--handh) + 76px) !important;
+  }
+  #hand {
+    padding: 0 12px !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px), (max-width: 900px) and (orientation: landscape) {
+  .arena-board-3d {
+    transform: rotateX(6deg) !important;
+  }
+  .arena-board-3d .zones.md-zones {
+    --md-cw: clamp(46px, 9.2vh, 66px);
+    --md-flank: clamp(44px, 8.8vh, 62px);
+    gap: 4px 5px !important;
+  }
+  .arena-crest {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+  #md-phase-track {
+    display: none;
+  }
+  #md-hud-right {
+    right: 8px;
+    bottom: calc(var(--handh) + 46px);
+  }
+  #phase {
+    bottom: calc(var(--handh) + 6px) !important;
+  }
+}

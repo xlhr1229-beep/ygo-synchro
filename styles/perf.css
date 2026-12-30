@@ -1,0 +1,159 @@
+/* ==========================================================================
+   High-FPS GPU Compositing & Paint Optimization Layer (60 / 120 / 144Hz)
+   Eliminates per-frame filter:drop-shadow & conic-gradient mask repaints
+   while preserving the crisp anime duel aesthetic.
+   ========================================================================== */
+
+/* 1. Replace heavy fullscreen conic-gradient + mask-image pseudo overlays */
+body::before,
+body::after {
+  display: none !important;
+}
+
+body {
+  background:
+    radial-gradient(920px 440px at 50% -8%, rgba(47, 216, 247, 0.16), transparent 64%),
+    radial-gradient(760px 400px at 90% 108%, rgba(232, 58, 78, 0.13), transparent 62%),
+    radial-gradient(660px 380px at 8% 106%, rgba(255, 194, 28, 0.10), transparent 62%),
+    linear-gradient(180deg, #0d1233, #0a0e24 48%, #070a1a) !important;
+}
+
+/* 2. Stop 430x430 rotating conic-gradient mask repaint on both fields */
+.field::before {
+  animation: none !important;
+  opacity: 0.24 !important;
+  will-change: auto;
+}
+
+/* 3. Replace expensive per-element filter:drop-shadow with lightweight box-shadow */
+.infobar,
+.field,
+#handtray,
+#decision,
+#menu,
+#preview,
+#modal .box,
+#narration,
+#log,
+.official-panel,
+.ds-box,
+.builder-shell,
+.result-card {
+  filter: none !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52) !important;
+}
+
+/* 4. Promote interactive cards & FX layers to dedicated GPU compositor layers */
+#hand .card {
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 0.15s cubic-bezier(0.22, 1.35, 0.36, 1), border-color 0.12s !important;
+}
+
+#board .card {
+  contain: layout style;
+  transition: transform 0.13s ease-out, border-color 0.12s !important;
+}
+
+#drag-ghost,
+.fx-clone,
+.fx-slash,
+.fx-ring,
+.fx-particle {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* 5. Replace filter/box-shadow keyframe repaints with crisp low-cost border/opacity glow */
+button {
+  transition: transform 0.11s cubic-bezier(0.22, 1.35, 0.36, 1), border-color 0.11s, background-color 0.11s !important;
+}
+
+button:hover:not(:disabled) {
+  filter: none !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), 0 0 10px rgba(255, 194, 28, 0.32) !important;
+}
+
+button.main {
+  animation: none !important;
+  box-shadow: 0 0 0 1px rgba(255, 240, 176, 0.5), 0 4px 16px rgba(255, 194, 28, 0.42) !important;
+}
+
+button.main:hover:not(:disabled) {
+  filter: brightness(1.08) !important;
+  box-shadow: 0 6px 20px rgba(255, 194, 28, 0.6) !important;
+}
+
+.card.actionable {
+  animation: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(255, 194, 28, 0.85), 0 0 16px rgba(255, 194, 28, 0.55), 3px 4px 0 rgba(0, 0, 0, 0.6) !important;
+}
+
+.card.candidate {
+  animation: none !important;
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 0 2px rgba(47, 216, 247, 0.9), 0 0 16px rgba(47, 216, 247, 0.55) !important;
+}
+
+.card.empty.placeable {
+  position: relative !important;
+  animation: placeFade 0.75s ease-in-out infinite alternate !important;
+  border: 3px solid #ffe44d !important;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 240, 130, 0.52), rgba(255, 194, 28, 0.26) 66%, rgba(12, 20, 48, 0.52)) !important;
+  box-shadow:
+    inset 0 0 26px rgba(255, 228, 77, 0.85),
+    0 0 0 2px rgba(255, 255, 255, 0.65),
+    0 0 24px rgba(255, 204, 28, 0.95) !important;
+  z-index: 12 !important;
+}
+
+.card.empty.placeable::after {
+  content: "▼ 放置";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(12, 16, 36, 0.92);
+  color: #ffe866;
+  border: 2px solid #ffe44d;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 14px rgba(255, 228, 77, 0.9);
+  pointer-events: none;
+  animation: placeBounce 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes placeFade {
+  from { opacity: 0.88; transform: scale(0.985) translateZ(0); }
+  to { opacity: 1; transform: scale(1.035) translateZ(0); }
+}
+
+@keyframes placeBounce {
+  from { transform: translate(-50%, -56%); }
+  to { transform: translate(-50%, -42%); }
+}
+
+.chip.has-action,
+.pile.has-action {
+  animation: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(255, 194, 28, 0.65), 0 0 12px rgba(255, 194, 28, 0.45) !important;
+}
+
+/* Pending cancel button highlight */
+button.btn-cancel-act {
+  background: linear-gradient(180deg, #475569, #1e293b) !important;
+  border-color: #94a3b8 !important;
+  color: #f8fafc !important;
+}
+
+button.btn-cancel-act:hover:not(:disabled) {
+  border-color: #f87171 !important;
+  background: linear-gradient(180deg, #7f1d1d, #450a0a) !important;
+}

@@ -1,0 +1,773 @@
+/* ==========================================================================
+   V3 Master-Duel Grade 2.5D HD Illustrated Chessboard, Fullscreen Main Menu,
+   Official Anime Character Portraits, Slim Mobile Portrait/Landscape UI
+   ========================================================================== */
+
+/* ---------- 1. 4 HD Illustrated Arena Themes ---------- */
+:root,
+:root[data-theme="synchro"] {
+  --t-board-img: url("../assets/boards/board-synchro.jpg");
+  --t-bg: radial-gradient(960px 460px at 50% -10%, rgba(47, 216, 247, 0.24), transparent 62%),
+          linear-gradient(180deg, #071229 0%, #050b1c 60%, #040713 100%);
+  --t-board-border: #38bdf8;
+  --t-board-base: #050b1e;
+  --t-slot-bg: rgba(5, 14, 34, 0.42);
+  --t-slot-border: rgba(56, 189, 248, 0.58);
+  --t-slot-corner: #2fd8f7;
+  --t-accent: #ffc21c;
+  --t-hdr-border: #2fd8f7;
+}
+
+:root[data-theme="forest"] {
+  --t-board-img: url("../assets/boards/board-forest.jpg");
+  --t-bg: radial-gradient(960px 480px at 50% -10%, rgba(52, 211, 153, 0.20), transparent 62%),
+          linear-gradient(180deg, #0c1a16 0%, #091311 60%, #060d0b 100%);
+  --t-board-border: #d4af37;
+  --t-board-base: #08120e;
+  --t-slot-bg: rgba(10, 20, 16, 0.36);
+  --t-slot-border: rgba(212, 175, 55, 0.58);
+  --t-slot-corner: #34d399;
+  --t-accent: #fbbf24;
+  --t-hdr-border: #d4af37;
+}
+
+:root[data-theme="dark"] {
+  --t-board-img: url("../assets/boards/board-dark.jpg");
+  --t-bg: radial-gradient(920px 460px at 50% -10%, rgba(168, 85, 247, 0.25), transparent 62%),
+          linear-gradient(180deg, #140b29 0%, #0c061b 60%, #06030f 100%);
+  --t-board-border: #c084fc;
+  --t-board-base: #0a0417;
+  --t-slot-bg: rgba(14, 7, 32, 0.40);
+  --t-slot-border: rgba(192, 132, 252, 0.58);
+  --t-slot-corner: #e879f9;
+  --t-accent: #facc15;
+  --t-hdr-border: #a855f7;
+}
+
+:root[data-theme="crimson"] {
+  --t-board-img: url("../assets/boards/board-crimson.jpg");
+  --t-bg: radial-gradient(920px 460px at 50% -10%, rgba(239, 68, 68, 0.24), transparent 62%),
+          linear-gradient(180deg, #1f0a11 0%, #120509 60%, #090205 100%);
+  --t-board-border: #ef4444;
+  --t-board-base: #120307;
+  --t-slot-bg: rgba(18, 5, 9, 0.42);
+  --t-slot-border: rgba(248, 113, 113, 0.56);
+  --t-slot-corner: #fb923c;
+  --t-accent: #fbbf24;
+  --t-hdr-border: #ef4444;
+}
+
+body {
+  background: var(--t-bg) !important;
+}
+
+#scene-decor {
+  display: none !important;
+}
+
+header {
+  border-bottom: 2px solid var(--t-hdr-border) !important;
+  background: linear-gradient(180deg, rgba(12, 18, 44, 0.94), rgba(7, 11, 28, 0.92)) !important;
+  padding: 5px 14px !important;
+}
+
+/* ---------- 2. Declutter Main Duel Screen ---------- */
+#official-rail,
+#play-controls,
+.note {
+  display: none !important;
+}
+
+/* ---------- 3. Fullscreen Master-Duel Style Main Menu (Dedicated City Skyline Scene) ---------- */
+#main-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background:
+    radial-gradient(640px 480px at 78% 48%, rgba(47, 216, 247, 0.16), transparent 68%),
+    linear-gradient(102deg, rgba(4, 7, 20, 0.88) 0%, rgba(6, 11, 30, 0.58) 48%, rgba(4, 7, 20, 0.34) 100%),
+    url("../assets/boards/menu-bg.jpg") center / cover no-repeat;
+}
+
+#main-menu-overlay.show {
+  display: flex;
+  animation: menuFadeIn 0.25s ease-out;
+}
+
+@keyframes menuFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mm-stage {
+  width: min(1080px, 96vw);
+  min-height: min(620px, 86dvh);
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 28px;
+  position: relative;
+}
+
+.mm-left {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 2;
+}
+
+.mm-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+
+.mm-title {
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(47, 216, 247, 0.4), 3px 4px 0 #05070f;
+}
+
+.mm-title span {
+  color: var(--t-accent);
+}
+
+.mm-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: rgba(11, 18, 46, 0.84);
+  border: 2px solid var(--t-slot-border);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+}
+
+.mm-profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid var(--t-accent);
+  flex: none;
+  background: #0f172a;
+}
+
+.mm-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  display: block;
+}
+
+.mm-profile-name {
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.mm-profile-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.mm-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-width: 400px;
+}
+
+.mm-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  min-height: 56px;
+  font-size: 18px;
+  font-weight: 900;
+  border-radius: 12px;
+  clip-path: none !important;
+  text-align: left;
+}
+
+.mm-btn small {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.mm-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mm-btn-grid .mm-btn {
+  min-height: 48px;
+  font-size: 15px;
+  padding: 10px 14px;
+  justify-content: center;
+  gap: 7px;
+}
+
+.mm-btn-pvp {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.92)) !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  color: #cbd5e1 !important;
+}
+
+.mm-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+}
+
+.mm-hero-aura {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(47, 216, 247, 0.34), rgba(255, 194, 28, 0.12) 55%, transparent 72%);
+  pointer-events: none;
+}
+
+.mm-hero-portrait {
+  position: relative;
+  z-index: 2;
+  max-height: min(560px, 72dvh);
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.78));
+  animation: heroFloat 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes heroFloat {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-10px); }
+}
+
+/* ---------- 4. Unified 2.5D HD Illustrated Chessboard ---------- */
+#arena-stage {
+  max-width: 1180px;
+  width: 100%;
+  margin: 2px auto;
+  perspective: 1250px;
+  perspective-origin: 50% 44%;
+}
+
+.arena-board-3d {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 3px solid var(--t-board-border);
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(4, 8, 22, 0.24), rgba(4, 8, 22, 0.16) 50%, rgba(4, 8, 22, 0.24)),
+    var(--t-board-img) center / 100% 100% no-repeat;
+  transform: rotateX(8.5deg);
+  transform-origin: 50% 56%;
+  box-shadow:
+    0 12px 0 var(--t-board-base),
+    0 24px 48px rgba(0, 0, 0, 0.7),
+    inset 0 0 36px rgba(0, 0, 0, 0.42);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.arena-board-3d .field {
+  max-width: none !important;
+  margin: 0 !important;
+  border: none !important;
+  clip-path: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 10px 14px 11px !important;
+}
+
+.arena-board-3d .field::before,
+.arena-board-3d .field::after {
+  display: none !important;
+}
+
+.arena-board-3d .zones {
+  background-image: none !important;
+}
+
+.arena-midline {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  opacity: 0.65;
+}
+
+/* Semi-transparent glass card slots revealing the HD illustrated board underneath */
+.arena-board-3d .card.empty {
+  border: 2px solid var(--t-slot-border) !important;
+  border-radius: 6px;
+  background:
+    linear-gradient(135deg, var(--t-slot-corner) 0 7px, transparent 7px) top left / 13px 13px no-repeat,
+    linear-gradient(-135deg, var(--t-slot-corner) 0 7px, transparent 7px) top right / 13px 13px no-repeat,
+    linear-gradient(45deg, var(--t-slot-corner) 0 7px, transparent 7px) bottom left / 13px 13px no-repeat,
+    linear-gradient(-45deg, var(--t-slot-corner) 0 7px, transparent 7px) bottom right / 13px 13px no-repeat,
+    var(--t-slot-bg) !important;
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.62), 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.arena-board-3d .card:not(.empty) {
+  border-radius: 5px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.78), 0 2px 0 rgba(0, 0, 0, 0.9) !important;
+}
+
+.arena-board-3d .pile {
+  border-radius: 7px;
+  clip-path: none !important;
+  border: 2px solid var(--t-slot-border) !important;
+  background: rgba(9, 15, 38, 0.80) !important;
+}
+
+/* Prevent card top action badge from overlapping ATK/DEF pos-badge */
+.arena-board-3d .badge {
+  top: -15px !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+}
+
+.arena-board-3d .pos-badge {
+  top: 4px !important;
+  left: 4px !important;
+  font-size: 11px !important;
+  padding: 1px 6px !important;
+}
+
+/* ---------- 5. Anime Character Avatar + Emote Bubble in Info Bars ---------- */
+.infobar {
+  max-width: 1180px !important;
+  border-color: var(--t-slot-border) !important;
+  background: linear-gradient(180deg, rgba(19, 27, 64, 0.94), rgba(10, 14, 36, 0.95)) !important;
+  border-radius: 12px;
+  clip-path: none !important;
+  overflow: visible !important;
+}
+
+.duelist-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex: none;
+  overflow: hidden;
+  border: 2.5px solid var(--t-accent);
+  box-shadow: 0 0 16px rgba(47, 216, 247, 0.4), inset 0 0 8px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duelist-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  display: block;
+}
+
+.emote-trigger-btn {
+  min-height: 36px !important;
+  padding: 4px 12px !important;
+  font-size: 13.5px !important;
+  border-radius: 999px !important;
+  clip-path: none !important;
+  background: linear-gradient(180deg, #334155, #1e293b) !important;
+  border: 2px solid #94a3b8 !important;
+}
+
+.emote-trigger-btn:hover {
+  border-color: var(--accent) !important;
+}
+
+.emote-bubble {
+  position: absolute;
+  left: 66px;
+  z-index: 260;
+  padding: 8px 15px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.8) translateY(8px);
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.emote-bubble.opp { top: calc(100% + 6px); border-color: var(--crimson); }
+.emote-bubble.mine { bottom: calc(100% + 6px); border-color: var(--cyan); }
+.emote-bubble.show { opacity: 1; transform: scale(1) translateY(0); }
+
+#emote-picker {
+  position: fixed;
+  right: 14px;
+  bottom: calc(var(--handh) + 74px);
+  z-index: 395;
+  width: min(320px, 92vw);
+  display: none;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  padding: 12px;
+  background: rgba(11, 16, 40, 0.97);
+  border: 2.5px solid var(--cyan);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+}
+
+#emote-picker.show { display: grid; animation: popBox 0.16s cubic-bezier(0.34, 1.45, 0.64, 1); }
+#emote-picker button { min-height: 40px; padding: 6px 10px; font-size: 13px; border-radius: 9px; clip-path: none; text-align: left; }
+
+/* Character Picker Strip inside Deck Select */
+.char-picker-section {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: rgba(7, 11, 28, 0.72);
+  border: 1.5px solid #3c4b91;
+  border-radius: 10px;
+}
+
+.char-picker-title { font-size: 14px; font-weight: 900; color: #ffd94d; margin-bottom: 9px; }
+
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.char-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  background: rgba(24, 32, 72, 0.85);
+  border: 2px solid #43529c;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s;
+}
+
+.char-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
+.char-card.sel { border-color: var(--accent); background: linear-gradient(135deg, rgba(138, 109, 31, 0.55), rgba(29, 39, 88, 0.92)); }
+
+.char-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+}
+
+.char-card-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  display: block;
+}
+
+.char-card-name { font-size: 13.5px; font-weight: 900; line-height: 1.2; }
+.char-card-sub { font-size: 11px; color: var(--muted); }
+
+/* ---------- 6. Unified Settings Center Modal ---------- */
+.v2-settings-card {
+  width: min(620px, 95vw);
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  background: linear-gradient(165deg, #1b2454, #0d122e 78%);
+  border: 2.5px solid var(--t-hdr-border);
+  border-radius: 18px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.v2-set-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid rgba(90, 106, 192, 0.45); padding-bottom: 10px; }
+.v2-set-head h2 { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 22px; color: var(--accent); }
+.v2-set-group { background: rgba(8, 12, 32, 0.65); border: 1.5px solid #354385; border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; }
+.v2-set-label { font-size: 13px; font-weight: 900; color: var(--cyan); letter-spacing: 0.05em; }
+.vol-row { display: flex; align-items: center; gap: 10px; }
+.vol-row span.vname { width: 78px; font-size: 13.5px; font-weight: 800; flex: none; }
+.vol-row input[type="range"] { flex: 1; accent-color: var(--cyan); cursor: pointer; height: 6px; }
+.vol-row span.vpct { width: 42px; text-align: right; font-size: 13px; font-weight: 800; color: var(--accent); }
+
+.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.theme-btn { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 10px !important; clip-path: none !important; text-align: left; min-height: 52px; }
+.theme-btn.active { border-color: var(--accent) !important; background: linear-gradient(135deg, rgba(138, 109, 31, 0.55), rgba(29, 39, 88, 0.92)) !important; }
+.theme-swatch { width: 42px; height: 28px; border-radius: 6px; flex: none; border: 2px solid rgba(255, 255, 255, 0.45); background-size: cover; background-position: center; }
+
+.seg-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seg-row > span { width: 76px; font-size: 13.5px; font-weight: 800; color: var(--muted); }
+.seg-btn { min-height: 36px !important; padding: 5px 13px !important; font-size: 13px !important; border-radius: 8px !important; clip-path: none !important; }
+.seg-btn.active { background: linear-gradient(180deg, #ffd94d, #e59a00) !important; color: #1f1600 !important; border-color: #fef08a !important; }
+.quick-ops-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.quick-ops-grid button { min-height: 40px; font-size: 13.5px; border-radius: 9px; clip-path: none; }
+
+/* ---------- Visual Deck Preview Modal (Artwork Grid + Live Effect Panel) ---------- */
+.dvp-wrap {
+  display: grid;
+  grid-template-columns: 1.45fr 0.95fr;
+  gap: 16px;
+  min-height: 0;
+  max-height: 68dvh;
+}
+
+.dvp-left {
+  overflow-y: auto;
+  padding-right: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dvp-sec-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--accent);
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(90, 106, 192, 0.45);
+  margin-bottom: 6px;
+}
+
+.dvp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 7px;
+}
+
+.dvp-card {
+  position: relative;
+  aspect-ratio: 59 / 86;
+  background: #141b42;
+  border: 2px solid #6b5824;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+.dvp-card:hover,
+.dvp-card.active {
+  transform: translateY(-3px) scale(1.04);
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(47, 216, 247, 0.65);
+  z-index: 4;
+}
+
+.dvp-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dvp-card .dvp-cnt {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: var(--accent);
+  color: #1f1600;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 0 5px;
+  border: 1px solid #000;
+}
+
+.dvp-card .dvp-cname {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(5, 8, 22, 0.88);
+  font-size: 10px;
+  padding: 2px 3px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dvp-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: rgba(7, 11, 28, 0.86);
+  border: 2px solid var(--t-slot-border);
+  border-radius: 10px;
+  overflow-y: auto;
+}
+
+.dvp-detail-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.dvp-big-img {
+  width: 118px;
+  aspect-ratio: 59 / 86;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  flex: none;
+  background: #141b42;
+}
+
+.dvp-detail-name {
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 19px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.25;
+}
+
+.dvp-detail-stat {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+  margin-top: 6px;
+  line-height: 1.45;
+}
+
+.dvp-detail-desc {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #dde4ff;
+  white-space: pre-wrap;
+  border-top: 1px solid rgba(90, 106, 192, 0.35);
+  padding-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .dvp-wrap {
+    grid-template-columns: 1fr;
+    max-height: 70dvh;
+  }
+  .dvp-right {
+    order: -1;
+    max-height: 220px;
+    padding: 10px;
+  }
+  .dvp-big-img {
+    width: 78px;
+  }
+  .dvp-detail-name {
+    font-size: 16px;
+  }
+  .dvp-detail-desc {
+    font-size: 12.5px;
+    padding-top: 6px;
+  }
+  .dvp-grid {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 5px;
+  }
+}
+
+/* Screen Shake Animation for Canvas Impact VFX */
+.vfx-shake { animation: vfxShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.vfx-shake-heavy { animation: vfxShakeHeavy 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes vfxShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-5px, 3px, 0); }
+  50% { transform: translate3d(5px, -3px, 0); }
+  75% { transform: translate3d(-3px, 2px, 0); }
+}
+@keyframes vfxShakeHeavy {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-9px, 5px, 0); }
+  36% { transform: translate3d(9px, -6px, 0); }
+  56% { transform: translate3d(-7px, 4px, 0); }
+  78% { transform: translate3d(5px, -2px, 0); }
+}
+
+/* ---------- 7. Mobile Portrait & Landscape Precision Layout ---------- */
+@media (max-width: 900px) {
+  .mm-stage {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding-top: 8px;
+  }
+  .mm-right {
+    order: -1;
+    min-height: 190px;
+  }
+  .mm-hero-aura { width: 220px; height: 220px; }
+  .mm-hero-portrait { max-height: 220px; }
+  .mm-left { align-items: center; text-align: center; }
+  .mm-btn-stack { width: 100%; max-width: 420px; }
+  .mm-profile-card { width: 100%; max-width: 420px; text-align: left; }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  :root {
+    --handh: 118px;
+    --cw: calc((100vw - 82px) / 5);
+  }
+  header { height: 46px !important; padding: 4px 10px !important; }
+  header .brand svg { width: 28px; height: 18px; }
+  header b { font-size: 16px !important; }
+  header .hdr-tools { gap: 5px; }
+  header button { min-height: 34px !important; padding: 4px 9px !important; font-size: 12.5px !important; }
+  #layout { padding: 5px 6px calc(var(--handh) + 56px) 6px !important; }
+  .arena-board-3d { transform: rotateX(4.5deg); border-width: 2px; box-shadow: 0 6px 0 var(--t-board-base), 0 12px 24px rgba(0, 0, 0, 0.65); }
+  .arena-board-3d .field { padding: 4px 5px 5px !important; }
+  .arena-board-3d .zones { grid-template-columns: repeat(5, var(--cw)) 46px !important; gap: 4px !important; }
+  .card.empty.placeable::after { content: "▼"; padding: 2px 6px; font-size: 13px; }
+  .infobar { height: 44px !important; padding: 3px 8px !important; gap: 7px !important; }
+  .duelist-avatar { width: 34px; height: 34px; }
+  .emote-trigger-btn { min-height: 30px !important; padding: 2px 8px !important; font-size: 12px !important; }
+  #phase { right: 8px !important; bottom: calc(var(--handh) + 20px) !important; min-height: 38px !important; padding: 6px 12px !important; font-size: 12.5px !important; }
+  #phase-menu { bottom: calc(var(--handh) + 64px) !important; }
+  .arena-board-3d .pile { font-size: 10px !important; white-space: nowrap; }
+  .char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .theme-grid, .quick-ops-grid { grid-template-columns: 1fr; }
+}
+
+@media (orientation: landscape) and (max-height: 520px), (max-width: 900px) and (orientation: landscape) {
+  .arena-board-3d { transform: rotateX(4deg); border-width: 2px; }
+  .arena-board-3d .field { padding: 3px 6px !important; }
+  .duelist-avatar { width: 26px; height: 26px; }
+  #layout { padding-left: 10px !important; padding-right: 92px !important; }
+  #opp-info, #my-info { left: 10px !important; }
+  #phase { bottom: calc(var(--handh) + 8px) !important; }
+}
+
+body.rotated .arena-board-3d { transform: rotateX(4deg); border-width: 2px; }
+body.rotated #layout { padding-left: 12px !important; padding-right: 96px !important; }
+body.rotated #opp-info, body.rotated #my-info { left: 12px !important; }
+body.rotated .duelist-avatar { width: 26px; height: 26px; }
+body.rotated #phase { bottom: calc(var(--handh) + 8px) !important; }

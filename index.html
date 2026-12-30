@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="synchro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 游戏王同调时代 · V3 精装版
+引擎 ocgcore (EDOPro 核心) 与 ProjectIgnis/CardScripts 效果脚本为 AGPL-3.0 开源软件，
+源码：https://github.com/edo9300/ygopro-core 与 https://github.com/ProjectIgnis/CardScripts
+ocgcore-wasm 封装为 MIT。音频为 CC0/原创声学素材。
+非商用同人作品，游戏王卡图/角色立绘/卡名版权属于权利方。 -->
+<title>游戏王 · 同调时代</title>
+<link rel="stylesheet" href="./styles/base.css">
+<link rel="stylesheet" href="./styles/addons.css">
+<link rel="stylesheet" href="./styles/perf.css">
+<link rel="stylesheet" href="./styles/v2-board.css">
+<link rel="stylesheet" href="./styles/v4-polish.css">
+<link rel="stylesheet" href="./styles/v5-masterduel-arena.css">
+<link rel="stylesheet" href="./styles/v6-pvp.css">
+</head>
+<body>
+<div id="app">
+<div id="scene-decor" aria-hidden="true"></div>
+
+<!-- Fullscreen Master-Duel Style Main Menu -->
+<section id="main-menu-overlay" class="show" aria-label="游戏主菜单">
+  <div class="mm-stage">
+    <div class="mm-left">
+      <div class="mm-kicker">⚡ YU-GI-OH! SYNCHRO ERA · 大师规则 1</div>
+      <h1 class="mm-title">游戏王<br><span>同调时代</span></h1>
+
+      <div class="mm-profile-card">
+        <div id="mm-profile-avatar" class="mm-profile-avatar"></div>
+        <div style="min-width:0;flex:1;">
+          <div id="mm-profile-name" class="mm-profile-name">不动游星 · 星尘同调骑手</div>
+          <div id="mm-profile-sub" class="mm-profile-sub">卡组：游星同调 VS 黑羽同调 ｜ 场地：星尘赛博</div>
+          <div id="mm-career-row" class="mm-career-row"></div>
+        </div>
+      </div>
+
+      <div class="mm-btn-stack">
+        <button id="mm-play-btn" class="mm-btn main">
+          <span>⚔ 开始决斗</span>
+          <small>立即进入 2.5D 决斗场</small>
+        </button>
+
+        <div class="mm-btn-grid">
+          <button id="mm-deck-btn" class="mm-btn">👥 角色与卡组</button>
+          <button id="mm-builder-btn" class="mm-btn btn-builder">🃏 组卡器</button>
+        </div>
+
+        <div class="mm-btn-grid">
+          <button id="mm-settings-btn" class="mm-btn">⚙ 设置 / 主题</button>
+          <button id="mm-pvp-btn" class="mm-btn mm-btn-pvp">🌐 好友联机 1v1</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mm-right" aria-hidden="true">
+      <div class="mm-hero-aura"></div>
+      <div id="mm-hero-portrait-wrap"></div>
+    </div>
+  </div>
+</section>
+
+<header>
+  <span class="brand">
+    <svg viewBox="0 0 200 120" aria-hidden="true"><g fill="none" stroke="#ffc21c" stroke-width="7">
+      <path d="M8 60 Q100 -28 192 60 Q100 148 8 60 Z"/><circle cx="100" cy="60" r="30"/>
+      <circle cx="100" cy="60" r="11" fill="#ffc21c" stroke="none"/></g></svg>
+    <span><b>游戏王</b> <span class="sub">同调时代</span></span>
+  </span>
+  <span class="hdr-tools">
+    <button id="home-btn" title="返回游戏主菜单">🏠 主菜单</button>
+    <button id="builder-btn" class="btn-builder" title="从内置卡池自组卡组，支持 .ydk 导入导出">🃏 组卡</button>
+    <button id="v2-settings-btn" title="音乐音量、高清棋盘主题、速度、跳过与手机横屏">⚙ 设置</button>
+    <!-- Hidden bridge triggers kept for core-duel compatibility -->
+    <button id="deck-btn" style="display:none" aria-hidden="true">卡组</button>
+    <button id="start" style="display:none" aria-hidden="true">开始决斗</button>
+    <button id="rotate-btn" style="display:none" aria-hidden="true">⇄ 横屏</button>
+  </span>
+</header>
+
+<div id="layout">
+  <aside id="preview" aria-label="卡牌详情">
+    <div class="phint"><strong>电脑悬停 0.45 秒 / 右键</strong>任意卡面，或<strong>手机长按</strong>卡面即可直接查看完整效果！<br><br>
+    发着金光的卡 = 现在可以操作；直接<strong>拖动手牌到棋盘空格</strong>，松手即可选择「攻击表示召唤 / 里侧盖放」或「发动 / 盖放」。</div>
+  </aside>
+  <main id="board">
+    <section class="infobar" id="opp-info" aria-label="对方信息"></section>
+    <div id="arena-stage">
+      <div class="arena-board-3d">
+        <section class="field opp" aria-label="对方场地">
+          <div class="flabel"><span>NPC 场地</span><span id="opp-field-note"></span></div>
+          <div class="zones" id="opp-zones"></div>
+        </section>
+        <div class="arena-midline" aria-hidden="true">
+          <div class="arena-crest">✦</div>
+        </div>
+        <section class="field mine" aria-label="你的场地">
+          <div class="flabel"><span>你的场地</span><span id="my-field-note"></span></div>
+          <div class="zones" id="my-zones"></div>
+        </section>
+      </div>
+    </div>
+    <section class="infobar" id="my-info" aria-label="你的信息"></section>
+  </main>
+</div>
+
+<section id="handtray" aria-label="你的手牌">
+  <div class="flabel">你的手牌</div>
+  <div class="handhint">拖到棋盘空格选攻/守表示 · 电脑悬停/右键、手机长按看效果</div>
+  <div id="hand"></div>
+</section>
+
+<button id="phase" title="点开选择阶段推进：下一个阶段/跳过战斗/结束回合">未开始 ▾</button>
+
+<!-- Master Duel Right-Side Phase Progress Track & Quick Chain Switch -->
+<div id="md-hud-right" aria-label="阶段与连锁控制">
+  <div id="md-phase-track" title="当前回合阶段进度">
+    <span class="md-ph-pip" data-ph="抽卡阶段">DP</span>
+    <span class="md-ph-pip" data-ph="准备阶段">SP</span>
+    <span class="md-ph-pip" data-ph="主要阶段1">M1</span>
+    <span class="md-ph-pip" data-ph="战斗阶段">BP</span>
+    <span class="md-ph-pip" data-ph="主要阶段2">M2</span>
+    <span class="md-ph-pip" data-ph="结束阶段">EP</span>
+  </div>
+  <button id="md-chain-pill" type="button" title="大师决斗同款连锁确认开关：自动 / 全部提示 / 关闭">⚡ AUTO</button>
+</div>
+
+<div id="decision" role="alert">
+  <div id="decision-head"><span id="prompt-title">准备就绪</span>
+    <button id="decision-hide" title="收起去看场面，决策不会消失">收起</button></div>
+  <div id="material-tray" aria-label="素材星级进度"></div>
+  <div id="center-btns"></div>
+</div>
+<button id="decision-mini" title="展开待决策">⚠ 继续决策</button>
+<div id="toast"></div>
+
+<!-- Emote Popover -->
+<div id="emote-picker" aria-label="决斗互动表情"></div>
+
+<!-- Deck & Character Select Modal -->
+<section id="deckselect" aria-label="选择角色与卡组">
+  <div class="ds-box">
+    <h2>选择原剧角色与卡组</h2>
+    <p class="ds-sub">先选你喜欢的游戏王原剧角色，再选择你和 NPC 的卡组（支持使用「组卡器」里自组的卡组）。</p>
+    <div class="char-picker-section">
+      <div class="char-picker-title">🧑 选择你的决斗者角色</div>
+      <div id="char-picker-grid" class="char-grid"></div>
+    </div>
+    <div class="ds-cols">
+      <div class="ds-col"><h3>你的卡组</h3><div id="ds-player" class="ds-list"></div></div>
+      <div class="ds-col"><h3>NPC 卡组</h3><div id="ds-npc" class="ds-list"></div></div>
+    </div>
+    <div class="ds-foot"><span id="ds-summary"></span>
+      <button id="ds-close">保存返回</button>
+      <button id="ds-start" class="main">⚔ 立刻开战</button></div>
+  </div>
+</section>
+
+<!-- V3 Unified Settings Modal -->
+<section id="v2-settings-overlay" class="overlay-screen" aria-label="决斗设置">
+  <div class="v2-settings-card">
+    <div class="v2-set-head">
+      <h2>⚙ 决斗设置与控制</h2>
+      <button id="v2-settings-close" style="min-height:36px;padding:4px 12px;">✕</button>
+    </div>
+    <div id="v2-settings-body" style="display:flex;flex-direction:column;gap:14px;"></div>
+  </div>
+</section>
+
+<!-- Custom Deck Builder Overlay -->
+<section id="deckbuilder-overlay" class="overlay-screen" aria-label="自定义组卡器">
+  <div class="builder-shell">
+    <div class="builder-top">
+      <div class="builder-top-left">
+        <h2>🃏 同调时代组卡器</h2>
+        <input id="db-deck-name" class="builder-input" type="text" value="我的同调卡组" placeholder="卡组名称" style="width:180px;">
+        <select id="db-load-select" class="builder-select" style="max-width:220px;"></select>
+      </div>
+      <div class="builder-top-left">
+        <button id="db-import-ydk" style="min-height:38px;padding:6px 12px;font-size:13px;">📂 导入 .ydk</button>
+        <input id="db-ydk-file" type="file" accept=".ydk,.txt" hidden>
+        <button id="db-export-ydk" style="min-height:38px;padding:6px 12px;font-size:13px;">⬇ 导出 .ydk</button>
+        <button id="db-clear" style="min-height:38px;padding:6px 12px;font-size:13px;">清空</button>
+        <button id="db-delete" style="min-height:38px;padding:6px 12px;font-size:13px;">删除</button>
+        <button id="db-save" style="min-height:38px;padding:6px 14px;font-size:14px;">💾 保存</button>
+        <button id="db-save-play" class="main" style="min-height:38px;padding:6px 14px;font-size:14px;">⚔ 保存并开打</button>
+        <button id="db-close" style="min-height:38px;padding:6px 12px;font-size:14px;">✕</button>
+      </div>
+    </div>
+
+    <div class="builder-body">
+      <div class="builder-col">
+        <div class="deck-zone-head">
+          <span>主卡组（点击卡片移除 1 张）</span>
+          <span id="db-main-count">0 / 40~60</span>
+        </div>
+        <div id="db-main-grid" class="deck-grid main-grid"></div>
+
+        <div class="deck-zone-head">
+          <span>额外卡组（同调 / 融合）</span>
+          <span id="db-extra-count">0 / 0~15</span>
+        </div>
+        <div id="db-extra-grid" class="deck-grid extra-grid"></div>
+
+        <div id="db-preview" class="builder-preview-strip">悬停任意卡片查看详细效果与是否已实装 Lua 脚本。</div>
+      </div>
+
+      <div class="builder-col">
+        <div class="pool-filters">
+          <input id="db-search" class="builder-input" type="text" placeholder="搜索卡名 / 效果关键词 / 卡号..." style="flex:1;min-width:160px;">
+          <select id="db-type-filter" class="builder-select">
+            <option value="all">全部类型</option>
+            <option value="scripted">★ 全脚本特效卡 (118)</option>
+            <option value="extra">同调 / 融合额外</option>
+            <option value="monster">主卡组怪兽</option>
+            <option value="spell">魔法卡</option>
+            <option value="trap">陷阱卡</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;">
+            <input id="db-only-playable" type="checkbox" checked> 仅看可玩卡池 (741)
+          </label>
+        </div>
+        <div id="db-pool-stat" style="font-size:12.5px;color:var(--muted);">正在加载卡池...</div>
+        <div id="db-pool-list" class="pool-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V6 1v1 Online PvP Room Lobby Overlay -->
+<section id="pvp-overlay" class="overlay-screen" aria-label="好友联机大厅">
+  <div class="pvp-card">
+    <div class="v2-set-head">
+      <h2>🌐 好友 1v1 联机大厅</h2>
+      <button id="pvp-close-btn" style="min-height:36px;padding:4px 12px;">✕</button>
+    </div>
+    <div id="pvp-modal-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+</section>
+<div id="pvp-hud-pill" aria-live="polite"></div>
+
+<!-- Victory / Defeat Result Overlay -->
+<section id="result-overlay" class="overlay-screen" aria-label="决斗结算">
+  <div id="result-box" class="result-card"></div>
+</section>
+
+<!-- Ace Monster Fullscreen Cut-in & Turn Banner & Low-LP Vignette -->
+<div id="ace-cutin" aria-hidden="true"></div>
+<div id="turn-banner" aria-hidden="true"></div>
+<div id="low-lp-vignette" aria-hidden="true"></div>
+
+<!-- Hidden legacy controls kept for internal bridge compatibility -->
+<nav id="official-rail" aria-hidden="true">
+  <button id="menu-btn"></button>
+  <button id="log-toggle"></button>
+  <button id="field-btn"></button>
+  <button id="chain-btn"></button>
+</nav>
+<div id="settings-panel" class="official-panel" aria-label="游戏设置"></div>
+<div id="field-panel" class="official-panel" aria-label="场地状态"></div>
+<div id="phase-menu" role="menu" aria-label="阶段菜单"></div>
+<div id="narration" aria-live="polite"><img id="narration-img" alt="">
+  <span id="narration-text"></span><span id="narration-chain"></span></div>
+<div id="play-controls" aria-hidden="true">
+  <button id="speed-btn"></button>
+  <button id="skip-btn"></button>
+</div>
+<svg id="fx-svg" aria-hidden="true"></svg>
+<div id="phase-flash" aria-hidden="true"></div>
+<div id="log" aria-label="决斗日志"></div>
+<div id="menu"></div>
+<div id="drag-ghost"></div>
+<div id="modal"><div class="box" id="modal-box"></div></div>
+</div>
+
+<script>
+  if (window.location.protocol === 'file:') {
+    window.addEventListener('DOMContentLoaded', function () {
+      var el = document.getElementById('mm-profile-sub');
+      if (el) el.textContent = '⚠ 请双击 start.bat 启动（浏览器禁止 file:// 运行 WASM 引擎）';
+    });
+  }
+</script>
+<script src="./js/vendor/peerjs.min.js"></script>
+<script type="module" src="./js/enhancements.js"></script>
+<script defer src="./js/core-duel.js"></script>
+</body>
+</html>
