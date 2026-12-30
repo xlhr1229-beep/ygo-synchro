@@ -22,8 +22,7 @@
   border-radius: 18px;
   background: linear-gradient(165deg, rgba(18, 28, 66, 0.96), rgba(7, 11, 28, 0.98));
   border: 2px solid rgba(56, 189, 248, 0.72);
-  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.78), 0 0 32px rgba(47, 216, 247, 0.24);
-  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72), 0 0 24px rgba(47, 216, 247, 0.22);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -234,8 +233,7 @@
   color: #bbf7d0;
   background: rgba(6, 34, 46, 0.9);
   border: 1.5px solid rgba(74, 222, 128, 0.72);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
   pointer-events: none;
 }
 

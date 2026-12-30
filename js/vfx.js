@@ -18,63 +18,79 @@ const activeChainNodes = [];
 let chainFadeTimer = 0;
 let chainClearing = false;
 
-// --- Ambient Board Particle System ---
+// --- Ambient Board Particle System (Ultra-Lightweight Pre-Baked Sprite Stamps, ~30fps capped) ---
 let ambCanvas = null;
 let ambCtx = null;
 let ambRunning = false;
+let ambRafId = 0;
 let ambLastTime = 0;
+let ambLastDraw = 0;
 let ambTheme = 'synchro';
 const ambParticles = [];
+const ambSpriteCache = new Map();
 
 const AMBIENT_CONFIGS = {
   synchro: {
-    count: 26,
+    count: 16,
     colors: ['#38bdf8', '#2fd8f7', '#bae6fd', '#ffd94d'],
     vxRange: [-10, 10],
-    vyRange: [-28, -10],
-    sizeRange: [1.4, 3.2],
-    shape: 'diamond',
+    vyRange: [-26, -10],
+    sizeRange: [2.2, 4.2],
   },
   forest: {
-    count: 26,
+    count: 16,
     colors: ['#4ade80', '#fde047', '#86efac', '#fef08a'],
-    vxRange: [-14, 14],
+    vxRange: [-12, 12],
     vyRange: [-14, 6],
-    sizeRange: [1.8, 3.8],
-    shape: 'firefly',
+    sizeRange: [2.6, 4.8],
   },
   dark: {
-    count: 26,
+    count: 16,
     colors: ['#c084fc', '#e879f9', '#facc15', '#a855f7'],
-    vxRange: [-11, 11],
-    vyRange: [-20, -6],
-    sizeRange: [1.6, 3.5],
-    shape: 'orb',
+    vxRange: [-10, 10],
+    vyRange: [-18, -6],
+    sizeRange: [2.4, 4.6],
   },
   crimson: {
-    count: 28,
+    count: 18,
     colors: ['#fb923c', '#ef4444', '#fde047', '#f97316'],
-    vxRange: [-16, 16],
-    vyRange: [-44, -18],
-    sizeRange: [1.4, 3.3],
-    shape: 'ember',
+    vxRange: [-14, 14],
+    vyRange: [-40, -16],
+    sizeRange: [2.2, 4.2],
   },
 };
+
+function getAmbSprite(color) {
+  if (ambSpriteCache.has(color)) return ambSpriteCache.get(color);
+  const s = 24;
+  const c = document.createElement('canvas');
+  c.width = s;
+  c.height = s;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.32, color);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, s, s);
+  ambSpriteCache.set(color, c);
+  return c;
+}
 
 function spawnAmbientParticle(w, h, randomY = true) {
   const cfg = AMBIENT_CONFIGS[ambTheme] || AMBIENT_CONFIGS.synchro;
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const rand = (a, b) => a + Math.random() * (b - a);
   return {
-    x: Math.random() * Math.max(w, 320),
-    y: randomY ? Math.random() * Math.max(h, 240) : Math.max(h, 240) + 10,
+    x: Math.random() * Math.max(w, 240),
+    y: randomY ? Math.random() * Math.max(h, 160) : Math.max(h, 160) + 10,
     vx: rand(cfg.vxRange[0], cfg.vxRange[1]),
     vy: rand(cfg.vyRange[0], cfg.vyRange[1]),
     size: rand(cfg.sizeRange[0], cfg.sizeRange[1]),
     color: pick(cfg.colors),
     phase: Math.random() * Math.PI * 2,
-    pulseSpd: 1.4 + Math.random() * 2.2,
-    driftAmp: 8 + Math.random() * 14,
+    pulseSpd: 1.4 + Math.random() * 2.0,
+    driftAmp: 8 + Math.random() * 12,
   };
 }
 
@@ -83,32 +99,39 @@ function resizeAmbientCanvas() {
   const host = ambCanvas.parentElement;
   if (!host) return;
   const rect = host.getBoundingClientRect();
-  const adpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  ambCanvas.width = Math.max(1, Math.floor(rect.width * adpr));
-  ambCanvas.height = Math.max(1, Math.floor(rect.height * adpr));
+  // Render soft glow particles at 0.5x scale (4x fewer GPU pixels, zero visible sharpness loss!)
+  const scale = 0.5;
+  ambCanvas.width = Math.max(1, Math.floor(rect.width * scale));
+  ambCanvas.height = Math.max(1, Math.floor(rect.height * scale));
   ambCanvas._w = Math.max(1, rect.width);
   ambCanvas._h = Math.max(1, rect.height);
-  ambCanvas._dpr = adpr;
+  ambCanvas._scale = scale;
 }
 
 function tickAmbient(now) {
   if (!ambRunning || !ambCanvas || !ambCtx) return;
   const menuOpen = document.getElementById('main-menu-overlay')?.classList.contains('show');
   if (document.hidden || menuOpen) {
-    ambLastTime = now;
-    requestAnimationFrame(tickAmbient);
+    ambRunning = false;
+    ambRafId = 0;
     return;
   }
 
-  const dt = Math.min(0.05, Math.max(0.001, (now - ambLastTime) / 1000));
+  // Cap ambient background dust to ~30fps so main UI & cards keep full 60/120fps headroom
+  if (now - ambLastDraw < 32) {
+    ambRafId = requestAnimationFrame(tickAmbient);
+    return;
+  }
+  const dt = Math.min(0.06, Math.max(0.001, (now - ambLastTime) / 1000));
   ambLastTime = now;
+  ambLastDraw = now;
 
   const w = ambCanvas._w || 800;
   const h = ambCanvas._h || 500;
-  const adpr = ambCanvas._dpr || 1;
+  const sc = ambCanvas._scale || 0.5;
   const cfg = AMBIENT_CONFIGS[ambTheme] || AMBIENT_CONFIGS.synchro;
 
-  ambCtx.setTransform(adpr, 0, 0, adpr, 0, 0);
+  ambCtx.setTransform(sc, 0, 0, sc, 0, 0);
   ambCtx.clearRect(0, 0, w, h);
   ambCtx.globalCompositeOperation = 'lighter';
 
@@ -134,44 +157,13 @@ function tickAmbient(now) {
     if (p.x > w + 14) p.x = -10;
 
     const pulse = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase));
-    ambCtx.save();
+    const drawSz = p.size * 4.4;
     ambCtx.globalAlpha = pulse * 0.72;
-
-    if (cfg.shape === 'diamond') {
-      ambCtx.translate(p.x, p.y);
-      ambCtx.fillStyle = p.color;
-      const s = p.size * 1.4;
-      ambCtx.beginPath();
-      ambCtx.moveTo(0, -s);
-      ambCtx.lineTo(s * 0.7, 0);
-      ambCtx.lineTo(0, s);
-      ambCtx.lineTo(-s * 0.7, 0);
-      ambCtx.closePath();
-      ambCtx.fill();
-    } else if (cfg.shape === 'ember') {
-      const grad = ambCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.6);
-      grad.addColorStop(0, '#fff7ed');
-      grad.addColorStop(0.4, p.color);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ambCtx.fillStyle = grad;
-      ambCtx.beginPath();
-      ambCtx.arc(p.x, p.y, p.size * 2.6, 0, Math.PI * 2);
-      ambCtx.fill();
-    } else {
-      const r = p.size * (cfg.shape === 'firefly' ? 3.2 : 2.6);
-      const grad = ambCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.32, p.color);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ambCtx.fillStyle = grad;
-      ambCtx.beginPath();
-      ambCtx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ambCtx.fill();
-    }
-    ambCtx.restore();
+    ambCtx.drawImage(getAmbSprite(p.color), p.x - drawSz * 0.5, p.y - drawSz * 0.5, drawSz, drawSz);
   }
+  ambCtx.globalAlpha = 1;
 
-  requestAnimationFrame(tickAmbient);
+  ambRafId = requestAnimationFrame(tickAmbient);
 }
 
 export function initAmbientParticles(themeId) {
@@ -186,27 +178,37 @@ export function initAmbientParticles(themeId) {
     ambCtx = ambCanvas.getContext('2d', { alpha: true });
     resizeAmbientCanvas();
     window.addEventListener('resize', resizeAmbientCanvas, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !document.getElementById('main-menu-overlay')?.classList.contains('show')) {
+        initAmbientParticles(ambTheme);
+      }
+    });
   }
-  ambParticles.length = 0;
-  const w = ambCanvas._w || 800;
-  const h = ambCanvas._h || 500;
-  const cfg = AMBIENT_CONFIGS[ambTheme] || AMBIENT_CONFIGS.synchro;
-  for (let i = 0; i < cfg.count; i++) ambParticles.push(spawnAmbientParticle(w, h, true));
+  const menuOpen = document.getElementById('main-menu-overlay')?.classList.contains('show');
+  if (menuOpen) return;
+  if (!ambParticles.length) {
+    const w = ambCanvas._w || 800;
+    const h = ambCanvas._h || 500;
+    const cfg = AMBIENT_CONFIGS[ambTheme] || AMBIENT_CONFIGS.synchro;
+    for (let i = 0; i < cfg.count; i++) ambParticles.push(spawnAmbientParticle(w, h, true));
+  }
   if (!ambRunning) {
     ambRunning = true;
     ambLastTime = performance.now();
-    requestAnimationFrame(tickAmbient);
+    ambLastDraw = 0;
+    ambRafId = requestAnimationFrame(tickAmbient);
   }
 }
 
 export function setAmbientTheme(themeId) {
   ambTheme = themeId || 'synchro';
+  ambParticles.length = 0;
   if (!ambCanvas) {
     initAmbientParticles(ambTheme);
     return;
   }
-  ambParticles.length = 0;
   resizeAmbientCanvas();
+  initAmbientParticles(ambTheme);
 }
 
 // --- Foreground Combat / Summon / Chain Link VFX Canvas ---

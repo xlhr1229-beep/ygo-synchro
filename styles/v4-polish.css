@@ -15,6 +15,8 @@
   height: 100%;
   z-index: 1;
   pointer-events: none;
+  contain: strict;
+  will-change: transform;
 }
 
 .arena-board-3d .field,
@@ -253,7 +255,7 @@ body.low-lp-danger #low-lp-vignette {
   );
   transform: translate3d(0, 0, 0) skewX(-18deg);
   animation: aceHoloSweep 4.4s ease-in-out infinite;
-  mix-blend-mode: screen;
+  will-change: transform, opacity;
 }
 
 .card.card-holo-synchro .holo-sheen::before {
@@ -347,7 +349,7 @@ body.low-lp-danger #low-lp-vignette {
   100% { opacity: 1; }
 }
 
-/* ---------- 5. Unified Master-Duel Glassmorphism UI & Career Stats ---------- */
+/* ---------- 5. Unified Master-Duel Deep-Space UI (Zero backdrop-filter GPU readback!) ---------- */
 .infobar,
 #decision,
 #menu,
@@ -362,10 +364,10 @@ body.low-lp-danger #low-lp-vignette {
 #log,
 .official-panel,
 .mm-profile-card {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.62),
+    0 12px 26px rgba(0, 0, 0, 0.56),
     inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 
@@ -509,6 +511,7 @@ body.is-dragging-card {
 }
 
 .card.empty.droptarget {
+  animation: none !important;
   border: 2.5px solid #ffd94d !important;
   background: radial-gradient(circle at 50% 50%, rgba(255, 217, 77, 0.34), rgba(47, 216, 247, 0.24) 68%, rgba(6, 12, 32, 0.45)) !important;
   box-shadow: 0 0 0 2px rgba(255, 217, 77, 0.75), 0 0 20px rgba(47, 216, 247, 0.75), inset 0 0 18px rgba(255, 217, 77, 0.4) !important;
