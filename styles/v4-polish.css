@@ -495,11 +495,52 @@ body.low-lp-danger #low-lp-vignette {
 
 body.is-dragging-card {
   user-select: none;
-  overflow: hidden;
 }
 
 #drag-ghost {
   border-radius: 6px !important;
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.65) !important;
+  contain: layout style paint;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Butter-smooth zero-flicker GPU Hand Hover & Layer Isolation */
+#handtray {
+  transform: translateX(-50%) translateZ(0) !important;
+  will-change: transform;
+}
+
+#hand .card {
+  transform: rotate(var(--rot, 0deg)) translate3d(0, var(--arc, 0px), 0);
+  transition: transform 0.13s ease-out !important;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Invisible bottom hit-pad prevents hover ping-pong flicker when card rises! */
+#hand .card::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: -44px;
+  height: 46px;
+  pointer-events: auto;
+}
+
+#hand .card:hover,
+#hand .card.pinned {
+  transform: rotate(0deg) translate3d(0, -34px, 0) scale(1.18) !important;
+  z-index: 80 !important;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px #05070f, 0 10px 18px rgba(0, 0, 0, 0.68) !important;
+}
+
+#hand .card.actionable:hover,
+#hand .card.actionable.pinned {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent), 0 10px 18px rgba(0, 0, 0, 0.68) !important;
 }
 
 #drag-ghost .dg-tip {

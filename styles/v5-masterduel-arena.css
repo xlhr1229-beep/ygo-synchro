@@ -37,11 +37,12 @@
   background:
     linear-gradient(180deg, rgba(4, 7, 20, 0.24) 0%, rgba(4, 7, 20, 0.1) 50%, rgba(4, 7, 20, 0.24) 100%),
     var(--t-board-img) center / cover no-repeat !important;
-  transform: none !important;
-  contain: layout style;
+  transform: translateZ(0) !important;
+  contain: layout style paint;
+  isolation: isolate;
   box-shadow:
     0 10px 0 var(--t-board-base),
-    0 16px 28px rgba(0, 0, 0, 0.68) !important;
+    0 14px 22px rgba(0, 0, 0, 0.62) !important;
   transition: border-color 0.25s ease;
 }
 

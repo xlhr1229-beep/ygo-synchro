@@ -244,7 +244,7 @@ function ensureCanvas() {
   canvas = document.createElement('canvas');
   canvas.id = 'vfx-canvas';
   canvas.style.cssText =
-    'position:fixed;inset:0;width:100vw;height:100dvh;z-index:260;pointer-events:none;';
+    'position:fixed;inset:0;width:100vw;height:100dvh;z-index:260;pointer-events:none;display:none;';
   document.body.appendChild(canvas);
   ctx = canvas.getContext('2d', { alpha: true });
   resize();
@@ -253,7 +253,7 @@ function ensureCanvas() {
 
 function resize() {
   if (!canvas) return;
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = Math.min(window.devicePixelRatio || 1, 1.25);
   canvas.width = Math.floor(window.innerWidth * dpr);
   canvas.height = Math.floor(window.innerHeight * dpr);
 }
@@ -261,6 +261,7 @@ function resize() {
 function startLoop() {
   if (running) return;
   ensureCanvas();
+  canvas.style.display = 'block';
   running = true;
   lastTime = performance.now();
   requestAnimationFrame(tick);
@@ -655,6 +656,7 @@ function tick(now) {
 
   if (effects.length === 0 && particles.length === 0 && activeChainNodes.length === 0) {
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    canvas.style.display = 'none';
     running = false;
     return;
   }
